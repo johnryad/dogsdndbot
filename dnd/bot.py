@@ -21,6 +21,7 @@ from .dice import roll, DiceError
 from .gm import (GameMaster, new_state, characters, can_act, current_actor, advance, take_monster_run,
                  death_save, finish_combat, living_monsters, stat, join_combat)
 from .llm import GeminiClient, LLMError
+from .profiles import ask_hint
 from .scenarios import SCENARIOS
 from .storage import make_storage
 
@@ -734,8 +735,10 @@ class DndBot:
             pass
         state = await self.get(message.chat.id)
         game_on = bool(state and state["status"] in ("active", "paused"))
-        username = message.from_user.username if message.from_user else None
-        system = NADEKO_BASE + (NADEKO_GAME if game_on else NADEKO_IDLE) + style_hint(username)
+        user = message.from_user
+        username = user.username if user else None
+        system = (NADEKO_BASE + (NADEKO_GAME if game_on else NADEKO_IDLE)
+                  + ask_hint(username, user.first_name if user else None) + style_hint(username))
         try:
             content = await self.gm.llm.generate(
                 system,

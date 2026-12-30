@@ -180,6 +180,17 @@ def test_character_build():
     assert rules.attack_damage(char, char["attacks"][0]) == "1d8+2"
 
 
+def test_participant_profiles():
+    from dnd.profiles import find_profile, ask_hint, gm_note
+    assert find_profile("jryad")["name"] == "Джо"
+    assert find_profile("chariotlol")["name"] == "Кол"
+    assert find_profile("Olukard")["name"] == "Олу"
+    assert find_profile("Exsarin")["name"] == "Зар"
+    assert find_profile("unknown") is None
+    assert "дежурный по конфе" in ask_hint("Exsarin")
+    assert "философ" in gm_note("jryad")
+
+
 def test_full_scenario(monkeypatch):
     async def fake_srd(category, query):
         return GOBLIN if query == "goblin" else None

@@ -5,6 +5,7 @@ import logging
 from . import rules
 from .dice import roll, double_dice, DiceError
 from .llm import LLMError
+from .profiles import gm_note
 from .scenarios import SCENARIOS, scenario_block
 
 HISTORY_KEEP = 6        # сколько последних раундов идёт в промпт дословно
@@ -731,7 +732,8 @@ def state_block(state: dict) -> str:
     lines.append("Партия:")
     for player in state["players"].values():
         if player.get("char") and player.get("active", True):
-            lines.append(f"- {rules.brief_for_prompt(player['char'])} [игрок {player['name']}]")
+            note = gm_note(player.get("username"), player.get("name"))
+            lines.append(f"- {rules.brief_for_prompt(player['char'])} [игрок {player['name']}{note}]")
     combat = state["combat"]
     if combat:
         lines.append(f"ИДЁТ БОЙ, раунд {combat['round']}. Очередь: " + ", ".join(
